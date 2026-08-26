@@ -1,0 +1,97 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="header-content">
+      <h1>AI Knowledge Assistant</h1>
+      <p class="header-subtitle">Ask questions about your uploaded documents</p>
+    </div>
+    <button class="clear-btn" (click)="clearChat()" [disabled]="messages.length === 0">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+      Clear Chat
+    </button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div *ngIf="showWelcome" class="welcome-message">
+      <div class="welcome-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h2>Welcome to AI Knowledge Assistant</h2>
+      <p>I can help you find information from your uploaded documents. Start by asking a question!</p>
+      <div class="suggestion-chips">
+        <button class="suggestion-chip" (click)="currentQuestion = 'What are the main topics in the documents?'; sendMessage()">
+          What are the main topics?
+        </button>
+        <button class="suggestion-chip" (click)="currentQuestion = 'Summarize the key points'; sendMessage()">
+          Summarize key points
+        </button>
+        <button class="suggestion-chip" (click)="currentQuestion = 'What information is available about specific topics?'; sendMessage()">
+          Available topics
+        </button>
+      </div>
+    </div>
+
+    <div *ngFor="let message of messages" class="message" [class.user-message]="message.type === 'user'" [class.assistant-message]="message.type === 'assistant'">
+      <div class="message-avatar">
+        <svg *ngIf="message.type === 'user'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <svg *ngIf="message.type === 'assistant'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+      </div>
+      <div class="message-content">
+        <div class="message-text">{{ message.content }}</div>
+        <div class="message-time">{{ formatTime(message.timestamp) }}</div>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="message assistant-message loading-message">
+      <div class="message-avatar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+      </div>
+      <div class="message-content">
+        <div class="typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-container">
+    <div class="input-wrapper">
+      <textarea 
+        [(ngModel)]="currentQuestion" 
+        (keydown)="onKeyDown($event)"
+        placeholder="Ask a question about your documents..."
+        class="chat-input"
+        rows="1"
+        [disabled]="isLoading"
+      ></textarea>
+      <button 
+        class="send-button" 
+        (click)="sendMessage()"
+        [disabled]="!currentQuestion.trim() || isLoading"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <p class="input-hint">Press Enter to send, Shift + Enter for new line</p>
+  </div>
+</div>

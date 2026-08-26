@@ -1,0 +1,70 @@
+<div class="document-upload-container">
+  <div class="upload-card">
+    <div class="connection-status" [class.connected]="backendConnected" [class.disconnected]="!backendConnected && !checkingConnection" [class.checking]="checkingConnection">
+      <span *ngIf="checkingConnection" class="status-text">Checking backend connection...</span>
+      <span *ngIf="backendConnected" class="status-text">✓ Backend connected</span>
+      <span *ngIf="!backendConnected && !checkingConnection" class="status-text">⚠ Backend not connected</span>
+      <button *ngIf="!backendConnected && !checkingConnection" class="retry-btn" (click)="checkBackendConnection()" [disabled]="checkingConnection">
+        Retry
+      </button>
+    </div>
+    
+    <h2>Upload Documents</h2>
+    <p class="subtitle">Upload PDF, Word, or text files to build your knowledge base</p>
+    
+    <div class="upload-area" [class.drag-active]="selectedFile">
+      <div class="upload-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      
+      <div class="upload-content">
+        <input 
+          type="file" 
+          id="fileInput" 
+          (change)="onFileSelected($event)"
+          accept=".pdf,.doc,.docx,.txt"
+          class="file-input"
+        />
+        <label for="fileInput" class="file-label">
+          <span class="browse-text">Browse files</span>
+          <span class="drag-text">or drag and drop</span>
+        </label>
+        <p class="supported-formats">Supported formats: PDF, DOC, DOCX, TXT</p>
+      </div>
+    </div>
+
+    <div *ngIf="selectedFile" class="selected-file">
+      <div class="file-info">
+        <span class="file-name">{{ selectedFile.name }}</span>
+        <span class="file-size">{{ formatFileSize(selectedFile.size) }}</span>
+      </div>
+    </div>
+
+    <div *ngIf="uploadMessage" class="upload-message" [class.success]="uploadSuccess" [class.error]="!uploadSuccess">
+      {{ uploadMessage }}
+    </div>
+
+    <div class="upload-actions" *ngIf="selectedFile">
+      <button 
+        class="btn btn-secondary" 
+        (click)="onCancel()"
+        [disabled]="isUploading"
+      >
+        Cancel
+      </button>
+      <button 
+        class="btn btn-primary" 
+        (click)="onUpload()"
+        [disabled]="isUploading || !backendConnected"
+        [title]="!backendConnected ? 'Backend not connected' : ''"
+      >
+        <span *ngIf="isUploading" class="spinner"></span>
+        {{ isUploading ? 'Uploading...' : 'Upload Document' }}
+      </button>
+    </div>
+  </div>
+</div>
